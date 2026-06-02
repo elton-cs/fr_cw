@@ -28,14 +28,13 @@ pub fn build_tile(
     letter: &String,
     size: Vec2,
     pos: Vec3,
-    border_w_percent: f32,
+    border_w: f32,
 ) -> (
     (Tile, Transform, Sprite, ClickState),
     (TileFace, Transform, Sprite, ClickState),
     (TileEdge, Transform, Sprite, ClickState),
     (TileText, Text2d, Transform, TextFont, TextColor, ClickState),
 ) {
-    let border_w = size.x * border_w_percent;
     let x = size.x;
     let y = size.y;
     let face_x = x - border_w;
@@ -72,7 +71,7 @@ pub fn build_tile(
     let edge_held_size = edge_idle_size.with_y(edge_idle_size.y - y_diff);
     let edge_held_pos = edge_idle_pos;
 
-    let text_idle_size = Vec2::splat(x * 0.6);
+    let text_idle_size = Vec2::splat((y - edge_y) * 0.6);
     let text_idle_pos = Vec3::new(0., text_t_y, 3.);
     let text_held_size = text_idle_size;
     let text_held_pos = text_idle_pos.with_y(text_idle_pos.y - y_diff / 2.);
