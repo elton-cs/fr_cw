@@ -13,6 +13,8 @@ pub fn game_plugin(app: &mut App) {
     app.add_systems(
         Update,
         (
+            read_login_input,
+            update_login_input,
             idle_tile_transform,
             idle_tile_sprite,
             (held_tile_transform, held_tile_sprite).run_if(input_pressed(KeyCode::Space)),
