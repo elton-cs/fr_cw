@@ -33,7 +33,7 @@ pub fn build_tile(
     (Tile, Transform, Sprite, ClickState),
     (TileFace, Transform, Sprite, ClickState),
     (TileEdge, Transform, Sprite, ClickState),
-    (TileText, Text2d, Transform, TextFont, TextColor),
+    (TileText, Text2d, Transform, TextFont, TextColor, ClickState),
 ) {
     let border_w = size.x * border_w_percent;
     let x = size.x;
@@ -72,8 +72,10 @@ pub fn build_tile(
     let edge_held_size = edge_idle_size.with_y(edge_idle_size.y - y_diff);
     let edge_held_pos = edge_idle_pos;
 
-    let text_size = x * 0.6;
-    let text_pos = Vec3::new(0., text_t_y, 3.);
+    let text_idle_size = Vec2::splat(x * 0.6);
+    let text_idle_pos = Vec3::new(0., text_t_y, 3.);
+    let text_held_size = text_idle_size;
+    let text_held_pos = text_idle_pos.with_y(text_idle_pos.y - y_diff / 2.);
 
     let tile = (
         Tile,
@@ -114,60 +116,44 @@ pub fn build_tile(
     let text = (
         TileText,
         Text2d::new(letter),
-        Transform::from_translation(text_pos),
+        Transform::from_translation(text_idle_pos),
         TextFont {
-            font_size: text_size,
+            font_size: text_idle_size.x,
             ..Default::default()
         },
         TextColor(text_color.into()),
+        ClickState {
+            idle_size: text_idle_size,
+            idle_pos: text_idle_pos,
+            held_size: text_held_size,
+            held_pos: text_held_pos,
+        },
     );
 
     (tile, face, edge, text)
 }
 
-pub fn spawn_tile(mut cmd: Commands) {
-    let x_size = 150.;
-    let y_size = x_size * 1.2;
-    let border_w_percent = 0.05;
-    let letter = "A".to_string();
-
-    let (tile, face, edge, text) = build_tile(
-        &letter,
-        Vec2::new(x_size, y_size),
-        Vec3::new(0., 0., 0.),
-        border_w_percent,
-    );
-    cmd.spawn((Active, tile)).with_children(|c| {
-        c.spawn((Active, face));
-        c.spawn((Active, edge));
-        c.spawn((Active, text));
-    });
-
-    let (tile, face, edge, text) = build_tile(
-        &letter,
-        Vec2::new(x_size, y_size),
-        Vec3::new(1., 0., 0.),
-        border_w_percent,
-    );
-    cmd.spawn(tile).with_children(|c| {
-        c.spawn(face);
-        c.spawn(edge);
-        c.spawn(text);
-    });
-}
-
-pub fn reset_tile(mut q: Query<(&ClickState, &mut Transform, &mut Sprite), With<Active>>) {
-    for (cs, mut t, mut s) in q.iter_mut() {
+pub fn idle_tile_transform(mut q: Query<(&ClickState, &mut Transform), With<Active>>) {
+    for (cs, mut t) in q.iter_mut() {
         t.translation = cs.idle_pos;
+    }
+}
+pub fn idle_tile_sprite(mut q: Query<(&ClickState, &mut Sprite), With<Active>>) {
+    for (cs, mut s) in q.iter_mut() {
         if s.custom_size.is_some() {
             s.custom_size = Some(cs.idle_size);
         }
     }
 }
 
-pub fn click_tile(mut q: Query<(&ClickState, &mut Transform, &mut Sprite), With<Active>>) {
-    for (cs, mut t, mut s) in q.iter_mut() {
+pub fn held_tile_transform(mut q: Query<(&ClickState, &mut Transform), With<Active>>) {
+    for (cs, mut t) in q.iter_mut() {
         t.translation = cs.held_pos;
+    }
+}
+
+pub fn held_tile_sprite(mut q: Query<(&ClickState, &mut Sprite), With<Active>>) {
+    for (cs, mut s) in q.iter_mut() {
         if s.custom_size.is_some() {
             s.custom_size = Some(cs.held_size);
         }
