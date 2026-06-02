@@ -1,7 +1,4 @@
-use bevy::{
-    color::palettes::{css::BLACK, tailwind::*},
-    prelude::*,
-};
+use bevy::prelude::*;
 
 #[derive(Component)]
 pub struct Tile;
@@ -29,6 +26,10 @@ pub fn build_tile(
     size: Vec2,
     pos: Vec3,
     border_w: f32,
+    tile_color: Color,
+    face_color: Color,
+    edge_color: Color,
+    text_color: Color,
 ) -> (
     (Tile, Transform, Sprite, ClickState),
     (TileFace, Transform, Sprite, ClickState),
@@ -46,11 +47,6 @@ pub fn build_tile(
     let text_t_y = edge_y / 2.;
 
     let y_diff = edge_y / 2.;
-
-    let tile_color = BLACK;
-    let face_color = GREEN_500;
-    let edge_color = GREEN_700;
-    let text_color = BLACK;
 
     let tile_idle_size = Vec2::new(x, y);
     let tile_idle_pos = Vec3::new(
@@ -120,7 +116,7 @@ pub fn build_tile(
             font_size: text_idle_size.x,
             ..Default::default()
         },
-        TextColor(text_color.into()),
+        TextColor(text_color),
         ClickState {
             idle_size: text_idle_size,
             idle_pos: text_idle_pos,
